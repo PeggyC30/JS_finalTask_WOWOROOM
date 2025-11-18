@@ -14,9 +14,8 @@ function getOrders() {
       orderData = res.data.orders;
       orderData.sort((a, b) => b.createdAt - a.createdAt);
       renderOrders();
-      calcProductTitle();
+      // calcProductTitle();
       calcProductCategory();
-      console.log(res);
     })
     .catch((err) => {
       console.log(err);
@@ -25,13 +24,13 @@ function getOrders() {
 
 // 渲染訂單
 const orderPageTableBody = document.querySelector(".orderPage-table tbody");
-const chart = document.querySelector(".chart");
+const charts = document.querySelector(".charts");
 
 function renderOrders() {
   let str = "";
   if (orderData.length === 0) {
     orderPageTableBody.innerHTML = "無訂單";
-    chart.style.display = "none";
+    charts.style.display = "none";
 
     return;
   }
@@ -85,7 +84,6 @@ function deleteSingleOrder(id) {
   adminInstance
     .delete(`orders/${id}`)
     .then((res) => {
-      console.log(res);
       orderData = res.data.orders;
       renderOrders();
       calcProductCategory();
@@ -102,7 +100,6 @@ function deleteAllOrder() {
   adminInstance
     .delete("orders")
     .then((res) => {
-      console.log(res);
       orderData = res.data.orders;
       renderOrders();
     })
@@ -166,6 +163,7 @@ function calcProductCategory() {
       }
     });
   });
+  console.log(`calcProductCategory-${Object.entries(resultObj)}`);
   renderChart(Object.entries(resultObj));
 }
 
@@ -200,14 +198,20 @@ function calcProductTitle() {
 }
 
 // C3.js
+
+let chart = c3.generate({
+  bindto: "#chart",
+  data: {
+    type: "pie",
+    columns: [],
+  },
+  color: { pattern: ["#DACBFF", "#9D7FEA", "#5434A7", "#301E5F"] },
+});
 function renderChart(data) {
-  let chart = c3.generate({
-    bindto: "#chart", // HTML 元素綁定
-    data: {
-      type: "pie",
-      columns: data,
-    },
-    color: { pattern: ["#DACBFF", "#9D7FEA", "#5434A7", "#301E5F"] },
+  console.log(data);
+  chart.load({
+    columns: data,
+    unload: true,
   });
 }
 
@@ -226,10 +230,10 @@ changeBtn.forEach((btn) => {
     sectionTitle.textContent = title;
 
     if (title === "全產品類別營收") {
-      calcProductCategory(orderData);
+      calcProductCategory();
     }
     if (title === "全品項營收") {
-      calcProductTitle(orderData);
+      calcProductTitle();
     }
   });
 });
